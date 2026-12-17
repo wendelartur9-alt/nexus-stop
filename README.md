@@ -24,3 +24,14 @@ npm run preview
 
 ## Estado do projeto
 A interface inicial e o cliente Supabase estão preparados. O modo individual funciona no navegador. A integração multiplayer ainda precisa ser implementada e testada; criar um projeto Supabase e inserir as credenciais, por si só, não ativa as salas.
+
+
+## Multiplayer (Supabase)
+
+1. No Supabase Dashboard, abra **SQL Editor** > **New query**.
+2. Abra `supabase/nexus-stop-multiplayer.sql` neste repositório, copie todo o conteúdo e execute no SQL Editor.
+3. Em **Authentication > Sign In / Providers**, habilite **Anonymous Sign-Ins**.
+4. Confirme que os GitHub Actions Secrets `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` estão definidos.
+5. Aguarde o GitHub Actions publicar o site.
+
+O multiplayer nesta etapa inclui autenticação anônima, criação/entrada em sala por código, lobby sincronizado e início de rodada com a mesma letra para todos. O envio e a validação de respostas simultâneas será a próxima etapa.
