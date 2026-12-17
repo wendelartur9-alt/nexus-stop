@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, BrainCircuit, Clock3, Crown, Gamepad2, Headphones, Plus, Radio, Sparkles, Trophy, Users, Zap, Copy, LogOut, Play, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BrainCircuit, Clock3, Crown, Gamepad2, Headphones, Plus, Radio, Sparkles, Trophy, Users, Zap, Copy, Play, RefreshCw } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 const CATEGORIES = ['Nome', 'Animal', 'Cidade', 'País', 'Fruta', 'Cor', 'Objeto', 'Profissão']
@@ -22,15 +22,15 @@ function App() {
   const [userId, setUserId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
-  const [roundSeconds, setRoundSeconds] = useState(90)
 
   useEffect(() => {
-    if (!supabase) return
+    const client = supabase
+    if (!client) return
     let alive = true
-    supabase.auth.getSession().then(async ({ data }) => {
+    client.auth.getSession().then(async ({ data }) => {
       if (!alive) return
       if (data.session?.user) { setUserId(data.session.user.id); return }
-      const { data: authData, error } = await supabase.auth.signInAnonymously()
+      const { data: authData, error } = await client.auth.signInAnonymously()
       if (error) setNotice('Não foi possível iniciar a sessão anônima. Confira se ela está ativada no Supabase.')
       else if (alive) setUserId(authData.user?.id ?? null)
     })
@@ -55,8 +55,9 @@ function App() {
   const stopRound = () => { setRunning(false); setFinished(true) }
 
   const refreshPlayers = async (roomId: string) => {
-    if (!supabase) return
-    const { data, error } = await supabase.from('nexus_room_players').select('id,user_id,nickname,score').eq('room_id', roomId).order('created_at')
+    const client = supabase
+    if (!client) return
+    const { data, error } = await client.from('nexus_room_players').select('id,user_id,nickname,score').eq('room_id', roomId).order('created_at')
     if (!error && data) setPlayers(data as Player[])
   }
 
@@ -198,7 +199,7 @@ function App() {
           <p>Compartilhe o código abaixo para seus amigos entrarem na partida.</p>
           <div className="room-code-display"><strong>{room.room_code}</strong><button className="secondary-btn" onClick={copyCode}><Copy size={15}/> COPIAR</button></div>
           <div className="players-heading"><span>JOGADORES NA SALA</span><b>{players.length}</b></div>
-          <div className="players-list">{players.map((player, index) => <div className="player-row" key={player.id}><span className="player-avatar">{player.nickname.slice(0,1).toUpperCase()}</span><span className="player-name">{player.nickname}{player.user_id === room.host_id && <small>ANFITRIÃO</small>}</span>{player.user_id === room.host_id ? <Crown size={16} className="host-crown"/> : <span className="player-ready">CONECTADO</span>}</div>)}</div>
+          <div className="players-list">{players.map((player) => <div className="player-row" key={player.id}><span className="player-avatar">{player.nickname.slice(0,1).toUpperCase()}</span><span className="player-name">{player.nickname}{player.user_id === room.host_id && <small>ANFITRIÃO</small>}</span>{player.user_id === room.host_id ? <Crown size={16} className="host-crown"/> : <span className="player-ready">CONECTADO</span>}</div>)}</div>
           {room.status === 'waiting' ? <>{room.host_id === userId ? <button className="primary-btn wide" onClick={startMultiplayer} disabled={busy || players.length < 1}><Play size={16} fill="currentColor"/> {busy ? 'INICIANDO...' : 'INICIAR PARTIDA'}</button> : <div className="waiting-note"><RefreshCw size={15}/> Aguardando o anfitrião iniciar...</div>}</> : <div className="multiplayer-round"><span className="eyebrow">A LETRA DA RODADA É</span><strong>{room.letter}</strong><p>Todos os jogadores receberam a mesma letra. A próxima etapa será sincronizar respostas e cronômetro.</p></div>}
           {notice && <div className="notice">{notice}</div>}
         </div>}
