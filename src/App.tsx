@@ -62,16 +62,17 @@ function App() {
   }
 
   useEffect(() => {
-    if (!supabase || !room?.id) return
+    const client = supabase
+    if (!client || !room?.id) return
     const roomId = room.id
     refreshPlayers(roomId)
-    const channel = supabase.channel('nexus-room-' + roomId)
+    const channel = client.channel('nexus-room-' + roomId)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'nexus_rooms', filter: 'id=eq.' + roomId }, payload => {
         if (payload.new && 'id' in payload.new) setRoom(payload.new as Room)
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'nexus_room_players', filter: 'room_id=eq.' + roomId }, () => refreshPlayers(roomId))
       .subscribe()
-    return () => { supabase.removeChannel(channel) }
+    return () => { client.removeChannel(channel) }
   }, [room?.id])
 
   const ensureSession = async () => {
