@@ -5,13 +5,16 @@ Jogo de palavras competitivo inspirado na Dedonha/Stop.
 ## Stack
 - React + TypeScript + Vite
 - PWA com vite-plugin-pwa
-- Supabase (preparado para autenticação, banco e realtime)
+- Supabase JS para conexão com backend e Realtime
 
-## Desenvolvimento
-```bash
-npm install
-npm run dev
-```
+## Configuração local
+1. Instale o Node.js LTS.
+2. Instale as dependências com `npm install`.
+3. Copie `.env.example` para `.env.local`.
+4. Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com os dados do seu projeto Supabase.
+5. Inicie com `npm run dev`.
+
+Nunca envie `.env.local` ao GitHub. A chave publishable/anon foi feita para uso no frontend, mas o banco precisa de políticas RLS corretas. Nunca use `service_role` ou chaves secretas no navegador.
 
 ## Build
 ```bash
@@ -19,7 +22,5 @@ npm run build
 npm run preview
 ```
 
-## Supabase
-Copie `.env.example` para `.env.local` e informe a URL do projeto e a chave pública (anon/publishable). Nunca coloque service_role ou segredos no frontend.
-
-**Estado atual:** modo individual funcional no navegador; interface de salas multiplayer criada, integração Supabase ainda depende das credenciais e das políticas/tabelas do projeto.
+## Estado do projeto
+A interface inicial e o cliente Supabase estão preparados. O modo individual funciona no navegador. A integração multiplayer ainda precisa ser implementada e testada; criar um projeto Supabase e inserir as credenciais, por si só, não ativa as salas.
